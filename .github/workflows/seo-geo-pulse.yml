@@ -1,0 +1,46 @@
+name: ZBorsa Automated SEO, GEO & AEO Edge Pulse (3x Daily)
+
+on:
+  schedule:
+    # 08:30 UTC (10:30 Cairo - EGX Open), 12:45 UTC (14:45 Cairo - EGX Close), 18:00 UTC (20:00 Cairo)
+    - cron: "30 8 * * 0-4"
+    - cron: "45 12 * * 0-4"
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+jobs:
+  seo-geo-aeo-pulse:
+    name: Push IndexNow & Warm Cloudflare Edge SEO/GEO Cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Submit Full 500+ URL Inventory to IndexNow (Bing / ChatGPT / Yandex)
+        run: |
+          curl -fsSL "https://zborsa.app/api/indexnow" | head -c 500
+
+      - name: Submit Sitemap to Google Search Console (if GSC_SERVICE_ACCOUNT_JSON secret is set)
+        env:
+          GSC_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GSC_JSON" ]; then echo "Skipping GSC API (no secret)"; exit 0; fi
+          node -e '
+            const crypto = require("crypto");
+            const key = JSON.parse(process.env.GSC_JSON);
+            (async () => {
+              const iat = Math.floor(Date.now()/1000);
+              const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url");
+              const u = b64({alg:"RS256",typ:"JWT"})+"."+b64({iss:key.client_email,scope:"https://www.googleapis.com/auth/webmasters",aud:"https://oauth2.googleapis.com/token",iat,exp:iat+3600});
+              const sig = crypto.sign("RSA-SHA256", Buffer.from(u), key.private_key).toString("base64url");
+              const tok = (await (await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion="+u+"."+sig})).json()).access_token;
+              const res = await fetch("https://www.googleapis.com/webmasters/v3/sites/sc-domain%3Azborsa.app/sitemaps/https%3A%2F%2Fzborsa.app%2Fsitemap.xml",{method:"PUT",headers:{Authorization:"Bearer "+tok}});
+              console.log("GSC_SITEMAP_PUT:", res.status);
+            })();
+          '
+
+      - name: Warm Edge Sitemaps, LLMs & Real-Time AEO Feeds
+        run: |
+          for path in "/llms.txt" "/llms-full.txt" "/feed.xml" "/api/seo" "/sitemap.xml" "/sitemap-guides.xml" "/sitemap-stocks.xml" "/learn/free-realtime-egx-prices-no-login" "/learn/tradingview-intraday-locked-free-alternative" "/learn/fodalen-alternative-egypt"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://zborsa.app${path}")
+            echo "${path} -> HTTP ${code}"
+          done
