@@ -2,10 +2,10 @@ name: ZBorsa Automated SEO, GEO & AEO Edge Pulse (3x Daily)
 
 on:
   schedule:
-    # 08:30 UTC (10:30 Cairo - EGX Open), 12:45 UTC (14:45 Cairo - EGX Close), 18:00 UTC (20:00 Cairo)
-    - cron: "30 8 * * 0-4"
-    - cron: "45 12 * * 0-4"
-    - cron: "0 18 * * *"
+    # 08:37 UTC (10:37 Cairo - EGX Open), 12:52 UTC (14:52 Cairo - EGX Close), 18:13 UTC (20:13 Cairo) [off-peak to avoid GH cron drops]
+    - cron: "37 8 * * 0-4"
+    - cron: "52 12 * * 0-4"
+    - cron: "13 18 * * *"
   workflow_dispatch:
 
 jobs:
