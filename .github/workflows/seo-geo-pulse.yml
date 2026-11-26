@@ -40,7 +40,7 @@ jobs:
 
       - name: Warm Edge Sitemaps, LLMs & Real-Time AEO Feeds
         run: |
-          for path in "/llms.txt" "/llms-full.txt" "/feed.xml" "/api/seo" "/api/public/egx-snapshot.json" "/.well-known/openapi.yaml" "/egx-calendar.ics" "/sitemap.xml" "/sitemap-guides.xml" "/sitemap-stocks.xml" "/market-today" "/egx-market-data-stats" "/compare/COMI-vs-ADIB" "/tools/invest-amount-egypt" "/tools/shariah-purification-calculator" "/learn/egx-ipos-2026-pipeline" "/learn/free-realtime-egx-prices-no-login" "/learn/tradingview-intraday-locked-free-alternative" "/learn/fodalen-alternative-egypt"; do
+          for path in "/llms.txt" "/llms-full.txt" "/feed.xml" "/api/seo" "/api/public/egx-snapshot.json" "/.well-known/openapi.yaml" "/egx-calendar.ics" "/sitemap.xml" "/sitemap-guides.xml" "/sitemap-stocks.xml" "/market-today" "/egx-market-data-stats" "/compare/COMI-vs-ADIB" "/tools/invest-amount-egypt" "/tools/shariah-purification-calculator" "/tools/breakeven-price-calculator" "/tools/cash-to-shares-calculator" "/learn/egx-ipos-2026-pipeline" "/learn/free-realtime-egx-prices-no-login" "/learn/tradingview-intraday-locked-free-alternative" "/learn/fodalen-alternative-egypt"; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://zborsa.app${path}")
             echo "${path} -> HTTP ${code}"
           done
